@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Game Night Hub — Card Game Rules, Scores & Tools</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#6d28d9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Game Night Hub" />
+  <meta name="description" content="Your colorful hub for card game rules, Phase 10 tracker, UNO variations, Pit digital bell, scorekeeper, calculators, and game timer." />
+
+  <!-- Dynamic Inline PWA Manifest (Data URI) -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Game%20Night%20Hub%22%2C%22short_name%22%3A%22Game%20Night%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%236d28d9%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%253E%253Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2740%27%20fill%3D%27%236d28d9%27%2F%253E%253Ctext%20x%3D%2750%25%27%20y%3D%2758%25%27%20dominant-baseline%3D%27middle%27%20text-anchor%3D%27middle%27%20font-size%3D%27110%27%253E%F0%9F%83%8F%3C%2Ftext%3E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fredoka', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Global smooth scaling controlled by JS on :root font-size */
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #f3e8ff 0%, #f8fafc 40%, #fef3c7 100%);
+      min-height: 100vh;
+    }
+
+    /* Tactile button press effect */
+    .btn-tactile {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-tactile:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    /* Pit Digital Bell Ripple Animation */
+    @keyframes bell-ripple {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes bell-shake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-12deg); }
+      40% { transform: rotate(12deg); }
+      60% { transform: rotate(-8deg); }
+      80% { transform: rotate(8deg); }
+    }
+    .animate-ripple {
+      animation: bell-ripple 0.7s ease-out forwards;
+    }
+    .animate-bell-shake {
+      animation: bell-shake 0.45s ease-in-out;
+    }
+
+    /* Subtle scrollbar for filter chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Modal fade in */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+
+    /* Custom card suit subtle pattern */
+    .card-hero {
+      background-image: linear-gradient(135deg, #6d28d9 0%, #9333ea 50%, #db2777 100%);
+    }
+  </style>
+</head>
+<body class="text-slate-900 pb-24 md:pb-10">
+
+  <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('library')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 flex items-center justify-center text-white text-xl shadow-md">
+          🃏
+        </div>
+        <div class="leading-tight">
+          <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight">Game Night <span class="text-violet-600">Hub</span></h1>
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Rules • Scores • Tools</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200">
+        <button data-nav="library" onclick="switchTab('library')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>📚</span> Games
+        </button>
+        <button data-nav="suggester" onclick="switchTab('suggester')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>🎲</span> Suggester
+        </button>
+        <button data-nav="scorekeeper" onclick="switchTab('scorekeeper')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>🏆</span> Scores
+        </button>
+        <button data-nav="calculators" onclick="switchTab('calculators')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>🧮</span> Calc
+        </button>
+        <button data-nav="timer" onclick="switchTab('timer')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+          <span>⏱️</span> Timer
+        </button>
+      </nav>
+
+      <!-- Global Accessibility Text Zoom + Install Button -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-1 gap-0.5" role="group" aria-label="Text size controls">
+          <button onclick="adjustZoom(-10)" title="Decrease text size" class="btn-tactile px-2 py-1 rounded-lg bg-white hover:bg-violet-50 text-slate-700 font-bold text-xs shadow-sm border border-slate-200">A-</button>
+          <span id="zoomLabel" class="px-1.5 text-xs font-extrabold text-violet-700 min-w-[3.2rem] text-center">100%</span>
+          <button onclick="adjustZoom(10)" title="Increase text size" class="btn-tactile px-2 py-1 rounded-lg bg-white hover:bg-violet-50 text-slate-700 font-bold text-xs shadow-sm border border-slate-200">A+</button>
+        </div>
+
+        <button onclick="openInstallModal()" class="btn-tactile flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-xs sm:text-sm shadow-md">
+          <span>📲</span>
+          <span class="hidden sm:inline">Install App</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Zoom Presets Bar (optional compact row for easy one-tap XL reading) -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 pb-2 flex items-center justify-end gap-1.5 text-[11px] font-bold text-slate-500">
+      <span>Text Size:</span>
+      <button onclick="setZoom(100)" class="zoom-preset px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-violet-50" data-zoom="100">Normal</button>
+      <button onclick="setZoom(115)" class="zoom-preset px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-violet-50" data-zoom="115">Large</button>
+      <button onclick="setZoom(130)" class="zoom-preset px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-violet-50" data-zoom="130">XL</button>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-2xl border border-slate-700 items-center gap-2">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Done!</span>
+  </div>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+
+    <!-- ========================================================== -->
+    <!-- TAB 1: GAMES LIBRARY & RULES DATABASE                      -->
+    <!-- ========================================================== -->
+    <section id="tab-library" class="tab-panel space-y-5">
+      <!-- Hero Banner -->
+      <div class="card-hero rounded-3xl p-5 sm:p-7 text-white shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold uppercase tracking-wider">
+            ✨ Official Rules Hub
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold leading-tight">Game Night, Organized!</h2>
+          <p class="text-white/90 text-sm sm:text-base max-w-xl">
+            Official rules, Phase 10 tracker, Pit "CORNER!" bell, UNO variations, instant calculators, and scorekeeping—all in one place.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openGameDetail('phase10')" class="btn-tactile px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm shadow-lg">
+            🎯 Phase 10 Tracker
+          </button>
+          <button onclick="openGameDetail('pit')" class="btn-tactile px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-violet-700 font-extrabold text-sm shadow-lg">
+            🔔 Pit Bell
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Chips -->
+      <div class="bg-white rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3">
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">🔍</span>
+          <input
+            id="gameSearch"
+            type="text"
+            oninput="renderGamesLibrary()"
+            placeholder="Search games (e.g., Phase 10, UNO, Pit, Rummy)..."
+            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-100 border border-slate-200 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none font-medium text-sm sm:text-base transition"
+          />
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="libraryFilterChips">
+          <button onclick="setLibraryFilter('all')" data-filter="all" class="filter-chip shrink-0 px-4 py-2 rounded-xl text-sm font-bold transition">All Games</button>
+          <button onclick="setLibraryFilter('featured')" data-filter="featured" class="filter-chip shrink-0 px-4 py-2 rounded-xl text-sm font-bold transition">⭐ Featured</button>
+          <button onclick="setLibraryFilter('party')" data-filter="party" class="filter-chip shrink-0 px-4 py-2 rounded-xl text-sm font-bold transition">🎉 Party</button>
+          <button onclick="setLibraryFilter('strategy')" data-filter="strategy" class="filter-chip shrink-0 px-4 py-2 rounded-xl text-sm font-bold transition">🧠 Strategy</button>
+          <button onclick="setLibraryFilter('casual')" data-filter="casual" class="filter-chip shrink-0 px-4 py-2 rounded-xl text-sm font-bold transition">☕ Casual</button>
+          <button onclick="setLibraryFilter('classic')" data-filter="classic" class="filter-chip shrink-0 px-4 py-2 rounded-xl text-sm font-bold transition">♠️ Classic</button>
+        </div>
+      </div>
+
+      <!-- Games Grid -->
+      <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Game Detail Modal / Drawer (Inline full-view overlay) -->
+      <div id="gameDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-2 sm:p-6">
+        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in-up my-4">
+          <div id="gameDetailHeader" class="p-5 sm:p-6 text-white flex items-start justify-between gap-4 bg-gradient-to-r from-violet-600 to-indigo-600">
+            <div class="flex items-center gap-3.5">
+              <div id="detailEmoji" class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl shadow-inner shrink-0">🃏</div>
+              <div>
+                <h3 id="detailTitle" class="font-display text-2xl sm:text-3xl font-bold leading-tight">Game Title</h3>
+                <p id="detailMeta" class="text-white/90 text-xs sm:text-sm font-semibold mt-0.5"></p>
+              </div>
+            </div>
+            <button onclick="closeGameDetail()" class="btn-tactile w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-xl flex items-center justify-center shrink-0" aria-label="Close">✕</button>
+          </div>
+          <div id="gameDetailBody" class="p-5 sm:p-6 space-y-6 text-slate-800"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 2: GAME SUGGESTER                                      -->
+    <!-- ========================================================== -->
+    <section id="tab-suggester" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">🎲 Game Suggester</h2>
+            <p class="text-slate-600 text-sm sm:text-base">Pick your player count and vibe—we'll tell you what to play!</p>
+          </div>
+          <button onclick="surpriseMe()" class="btn-tactile px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-900 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+            <span>✨</span> Surprise Me!
+          </button>
+        </div>
+
+        <!-- Player Count Control -->
+        <div class="bg-violet-50 rounded-2xl p-4 border border-violet-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="playerCountSlider" class="font-bold text-violet-950 text-base">How many players tonight?</label>
+            <span id="playerCountBadge" class="px-3.5 py-1 rounded-full bg-violet-600 text-white font-extrabold text-base">4 Players</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="changeSuggesterPlayers(-1)" class="btn-tactile w-11 h-11 rounded-xl bg-white border border-violet-300 text-violet-700 font-extrabold text-xl shadow-sm">−</button>
+            <input id="playerCountSlider" type="range" min="2" max="12" value="4" oninput="updateSuggester()" class="flex-1 accent-violet-600 h-2.5 rounded-lg cursor-pointer" />
+            <button onclick="changeSuggesterPlayers(1)" class="btn-tactile w-11 h-11 rounded-xl bg-white border border-violet-300 text-violet-700 font-extrabold text-xl shadow-sm">+</button>
+          </div>
+        </div>
+
+        <!-- Vibe Selection -->
+        <div class="space-y-2.5">
+          <p class="font-bold text-slate-800 text-base">What's the vibe?</p>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="vibeButtons">
+            <button onclick="setSuggesterVibe('all')" data-vibe="all" class="vibe-btn btn-tactile py-3 px-3 rounded-2xl font-bold text-sm border transition">🌈 All Vibes</button>
+            <button onclick="setSuggesterVibe('casual')" data-vibe="casual" class="vibe-btn btn-tactile py-3 px-3 rounded-2xl font-bold text-sm border transition">☕ Casual</button>
+            <button onclick="setSuggesterVibe('party')" data-vibe="party" class="vibe-btn btn-tactile py-3 px-3 rounded-2xl font-bold text-sm border transition">🎉 Party</button>
+            <button onclick="setSuggesterVibe('strategy')" data-vibe="strategy" class="vibe-btn btn-tactile py-3 px-3 rounded-2xl font-bold text-sm border transition">🧠 Strategy</button>
+            <button onclick="setSuggesterVibe('fast')" data-vibe="fast" class="vibe-btn btn-tactile py-3 px-3 rounded-2xl font-bold text-sm border transition">⚡ Fast-Paced</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Surprise Pick Banner -->
+      <div id="surpriseBanner" class="hidden rounded-3xl p-5 bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-400 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-4xl" id="surpriseEmoji">🎉</span>
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Tonight's Random Pick</p>
+            <h3 id="surpriseTitle" class="font-display text-2xl font-bold text-slate-900"></h3>
+          </div>
+        </div>
+        <button id="surpriseBtn" class="btn-tactile px-5 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow">Open Rules →</button>
+      </div>
+
+      <!-- Matching Results -->
+      <div>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 id="suggesterCount" class="font-bold text-slate-700 text-base"></h3>
+        </div>
+        <div id="suggesterResults" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 3: SCOREKEEPER                                         -->
+    <!-- ========================================================== -->
+    <section id="tab-scorekeeper" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">🏆 Scorekeeper</h2>
+            <p class="text-slate-600 text-sm">Auto-saves to your device so you never lose scores.</p>
+          </div>
+          <!-- Lowest vs Highest Toggle -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 self-start sm:self-auto">
+            <button id="modeHighBtn" onclick="setScoreMode('highest')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">High Wins (UNO/Pit)</button>
+            <button id="modeLowBtn" onclick="setScoreMode('lowest')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Low Wins (Phase 10)</button>
+          </div>
+        </div>
+
+        <!-- Add Player Row -->
+        <form onsubmit="addPlayer(event)" class="flex gap-2">
+          <input id="newPlayerName" type="text" placeholder="Enter player name..." maxlength="24" class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 border border-slate-200 focus:bg-white focus:border-violet-500 outline-none font-medium" />
+          <button type="submit" class="btn-tactile px-5 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-md">+ Add</button>
+        </form>
+
+        <!-- Actions Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span id="leaderBanner" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm border border-amber-300">
+            👑 Add players to start tracking!
+          </span>
+          <div class="flex items-center gap-2">
+            <button onclick="showResetConfirm()" class="btn-tactile px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm border border-rose-200">🔄 Reset Scores</button>
+          </div>
+        </div>
+
+        <!-- Inline Reset Confirmation (Never use alert/confirm!) -->
+        <div id="resetConfirmBox" class="hidden p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="font-bold text-rose-900 text-sm">Reset all player scores to 0 and clear round history?</p>
+          <div class="flex gap-2">
+            <button onclick="hideResetConfirm()" class="btn-tactile px-4 py-2 rounded-xl bg-white border border-slate-300 font-bold text-sm">Cancel</button>
+            <button onclick="confirmResetScores()" class="btn-tactile px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Yes, Reset All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Score Cards -->
+      <div id="playersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Round History Log -->
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-lg text-slate-900">📜 Round History</h3>
+          <button onclick="clearHistory()" class="text-xs font-bold text-slate-500 hover:text-rose-600">Clear Log</button>
+        </div>
+        <div id="scoreHistory" class="space-y-2 max-h-60 overflow-y-auto text-sm"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 4: CARD-VALUE CALCULATORS                              -->
+    <!-- ========================================================== -->
+    <section id="tab-calculators" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 space-y-5">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">🧮 Card-Value Calculators</h2>
+          <p class="text-slate-600 text-sm sm:text-base">No mental math! Tap the cards left in a hand to total the round instantly.</p>
+        </div>
+
+        <!-- Calculator Game Tabs -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="calcTabs">
+          <button onclick="setCalcGame('uno')" data-calc="uno" class="calc-tab-btn shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition">🟥 UNO</button>
+          <button onclick="setCalcGame('phase10')" data-calc="phase10" class="calc-tab-btn shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition">🎯 Phase 10</button>
+          <button onclick="setCalcGame('pit')" data-calc="pit" class="calc-tab-btn shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition">🔔 Pit</button>
+          <button onclick="setCalcGame('classic')" data-calc="classic" class="calc-tab-btn shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition">♠️ Gin Rummy / Classic</button>
+        </div>
+
+        <!-- Total Readout Banner -->
+        <div class="rounded-3xl p-5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase font-bold tracking-wider text-violet-200">Current Hand Total</p>
+            <div class="flex items-baseline gap-2">
+              <span id="calcTotal" class="font-display text-5xl font-bold">0</span>
+              <span class="text-lg font-bold text-violet-200">pts</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="calcUndo()" class="btn-tactile px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-sm">↩️ Undo</button>
+            <button onclick="calcClear()" class="btn-tactile px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-sm">🗑️ Clear</button>
+            <button onclick="copyCalcTotal()" class="btn-tactile px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm">📋 Copy</button>
+          </div>
+        </div>
+
+        <!-- Tapped Cards Chips -->
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 min-h-[3.5rem]">
+          <p class="text-[11px] font-bold uppercase text-slate-500 mb-1.5">Tapped Cards (<span id="calcCount">0</span>)</p>
+          <div id="calcHistoryChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Calculator Tap Grid -->
+        <div id="calcButtonsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
+
+        <!-- One-Tap Send to Scorekeeper -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="flex-1">
+            <p class="font-bold text-emerald-950 text-sm">Send directly to Scorekeeper</p>
+            <p class="text-xs text-emerald-800">Choose a player to add this total to their score.</p>
+          </div>
+          <div class="flex gap-2">
+            <select id="calcPlayerSelect" class="px-3 py-2.5 rounded-xl bg-white border border-emerald-300 font-bold text-sm outline-none"></select>
+            <button onclick="sendCalcToScorekeeper()" class="btn-tactile px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">Send →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 5: GAME TIMER                                          -->
+    <!-- ========================================================== -->
+    <section id="tab-timer" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-slate-200 text-center space-y-6">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">⏱️ Game Timer</h2>
+          <p class="text-slate-600 text-sm sm:text-base">Keep longer games like Phase 10 moving with a clear countdown & chime!</p>
+        </div>
+
+        <!-- Big Countdown Display -->
+        <div class="relative max-w-md mx-auto bg-slate-900 rounded-3xl p-8 shadow-xl overflow-hidden">
+          <div id="timerProgressBar" class="absolute bottom-0 left-0 h-2 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-300" style="width: 100%"></div>
+          <div id="timerDisplay" class="font-display text-6xl sm:text-7xl font-bold text-white tracking-wider">15:00</div>
+          <p id="timerStatus" class="text-xs uppercase font-bold tracking-widest text-slate-400 mt-2">Ready</p>
+        </div>
+
+        <!-- Start / Pause / Reset -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="timerStartBtn" onclick="toggleTimer()" class="btn-tactile px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg shadow-lg min-w-[160px]">
+            ▶️ Start
+          </button>
+          <button onclick="resetTimer()" class="btn-tactile px-6 py-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-lg shadow">
+            🔄 Reset
+          </button>
+          <button onclick="playTimerChime()" class="btn-tactile px-5 py-4 rounded-2xl bg-violet-100 hover:bg-violet-200 text-violet-800 font-bold text-sm">
+            🔔 Test Sound
+          </button>
+        </div>
+
+        <!-- Presets -->
+        <div class="space-y-2 pt-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Quick Presets</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="setTimerPreset(5)" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-800 font-bold text-sm border border-slate-200">5 min</button>
+            <button onclick="setTimerPreset(10)" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-800 font-bold text-sm border border-slate-200">10 min</button>
+            <button onclick="setTimerPreset(15)" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-800 font-bold text-sm border border-slate-200">15 min</button>
+            <button onclick="setTimerPreset(30)" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-800 font-bold text-sm border border-slate-200">30 min</button>
+            <button onclick="setTimerPreset(45)" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-800 font-bold text-sm border border-slate-200">45 min</button>
+            <button onclick="setTimerPreset(60)" class="btn-tactile px-4 py-2 rounded-xl bg-slate-100 hover:bg-violet-100 text-slate-800 font-bold text-sm border border-slate-200">60 min</button>
+          </div>
+        </div>
+
+        <!-- Custom Input -->
+        <form onsubmit="setCustomTimer(event)" class="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <input id="customMinutes" type="number" min="0" max="180" placeholder="Min" class="w-24 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center font-bold outline-none focus:border-violet-500" />
+          <span class="font-bold text-slate-400">:</span>
+          <input id="customSeconds" type="number" min="0" max="59" placeholder="Sec" class="w-24 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center font-bold outline-none focus:border-violet-500" />
+          <button type="submit" class="btn-tactile px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm">Set Custom</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-1 py-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button data-nav="library" onclick="switchTab('library')" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+        <span class="text-lg">📚</span><span>Games</span>
+      </button>
+      <button data-nav="suggester" onclick="switchTab('suggester')" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+        <span class="text-lg">🎲</span><span>Suggest</span>
+      </button>
+      <button data-nav="scorekeeper" onclick="switchTab('scorekeeper')" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+        <span class="text-lg">🏆</span><span>Scores</span>
+      </button>
+      <button data-nav="calculators" onclick="switchTab('calculators')" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+        <span class="text-lg">🧮</span><span>Calc</span>
+      </button>
+      <button data-nav="timer" onclick="switchTab('timer')" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+        <span class="text-lg">⏱️</span><span>Timer</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== INSTALL APP MODAL ==================== -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-xl mx-auto bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in-up my-8">
+      <div class="bg-gradient-to-r from-emerald-500 to-teal-600 p-5 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-2xl font-bold">📲 Install Game Night Hub</h3>
+          <p class="text-emerald-100 text-xs sm:text-sm">Add to your Home Screen or Desktop like a real app!</p>
+        </div>
+        <button onclick="closeInstallModal()" class="btn-tactile w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-bold text-lg">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4 text-sm">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h4 class="font-bold text-slate-900 text-base">💻 Windows (Google Chrome / Edge)</h4>
+          <ol class="list-decimal list-inside text-slate-700 space-y-1">
+            <li>Click the <strong>Install icon</strong> (monitor with a down arrow) on the right side of the address bar.</li>
+            <li>Or open the <strong>⋮ menu</strong> → <strong>Save and share</strong> → <strong>Install page as app</strong>.</li>
+            <li>Click <strong>Install</strong> to launch Game Night Hub in its own window!</li>
+          </ol>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h4 class="font-bold text-slate-900 text-base">🍎 iPhone / iPad (Safari)</h4>
+          <ol class="list-decimal list-inside text-slate-700 space-y-1">
+            <li>Tap the <strong>Share button</strong> (square with arrow pointing up) at the bottom of Safari.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+          </ol>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h4 class="font-bold text-slate-900 text-base">🤖 Android (Google Chrome)</h4>
+          <ol class="list-decimal list-inside text-slate-700 space-y-1">
+            <li>Tap the <strong>⋮ three-dot menu</strong> in the top-right corner.</li>
+            <li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+            <li>Tap <strong>Install</strong> to add it alongside your Play Store apps!</li>
+          </ol>
+        </div>
+        <button onclick="closeInstallModal()" class="btn-tactile w-full py-3 rounded-2xl bg-slate-900 text-white font-bold">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // STATE, PERSISTENCE & GAME DATABASE
+    // =========================================================================
+    const STORAGE_KEY = 'cardnight_hq_state_v1';
+
+    let state = {
+      zoom: 100,
+      activeTab: 'library',
+      libraryFilter: 'all',
+      suggesterPlayers: 4,
+      suggesterVibe: 'all',
+      scoreMode: 'highest',
+      players: [],
+      history: [],
+      calcGame: 'uno',
+      calcItems: [],
+      unoVariation: 'classic',
+      phaseTracker: [
+        { name: 'Player 1', completed: [] },
+        { name: 'Player 2', completed: [] }
+      ]
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          zoom: state.zoom,
+          scoreMode: state.scoreMode,
+          players: state.players,
+          history: state.history,
+          phaseTracker: state.phaseTracker
+        }));
+      } catch (e) {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.zoom === 'number') state.zoom = parsed.zoom;
+          if (parsed.scoreMode === 'highest' || parsed.scoreMode === 'lowest') state.scoreMode = parsed.scoreMode;
+          if (Array.isArray(parsed.players)) state.players = parsed.players;
+          if (Array.isArray(parsed.history)) state.history = parsed.history;
+          if (Array.isArray(parsed.phaseTracker) && parsed.phaseTracker.length) state.phaseTracker = parsed.phaseTracker;
+        }
+      } catch (e) {
+        // Ignore corrupt localStorage data
+      }
+    }
+
+    const PHASE_10_LIST = [
+      { num: 1, req: '2 Sets of 3', hint: 'Two groups of 3 same-number cards' },
+      { num: 2, req: '1 Set of 3 + 1 Run of 4', hint: '3 same numbers + 4 in order' },
+      { num: 3, req: '1 Set of 4 + 1 Run of 4', hint: '4 same numbers + 4 in order' },
+      { num: 4, req: '1 Run of 7', hint: '7 cards in numerical order' },
+      { num: 5, req: '1 Run of 8', hint: '8 cards in numerical order' },
+      { num: 6, req: '1 Run of 9', hint: '9 cards in numerical order' },
+      { num: 7, req: '2 Sets of 4', hint: 'Two groups of 4 same-number cards' },
+      { num: 8, req: '7 Cards of One Color', hint: 'All same color, any numbers' },
+      { num: 9, req: '1 Set of 5 + 1 Set of 2', hint: '5 same numbers + 2 same numbers' },
+      { num: 10, req: '1 Set of 5 + 1 Set of 3', hint: '5 same numbers + 3 same numbers' }
+    ];
+
+    const UNO_VARIATIONS = {
+      classic: {
+        name: 'Classic',
+        badge: 'Official',
+        summary: 'Match by color or number, use action cards, and yell UNO on your last card!',
+        rules: [
+          'Each player starts with 7 cards; flip the top card to start the discard pile.',
+          'On your turn, match color, number, or symbol—or play a Wild card.',
+          'Say "UNO!" when playing your second-to-last card, or draw 2 if caught.',
+          'First player to empty their hand scores points from opponents’ remaining cards.'
+        ]
+      },
+      flip: {
+        name: 'UNO Flip',
+        badge: 'Double-Sided',
+        summary: 'Flip the entire deck between the mild Light Side and ruthless Dark Side!',
+        rules: [
+          'Every card is double-sided: Light Side and Dark Side.',
+          'Playing a Flip card turns the draw pile, discard pile, and all hands over.',
+          'Dark Side features harsher penalties like Draw 5, Skip Everyone, and Wild Draw Color.'
+        ]
+      },
+      nomercy: {
+        name: 'No Mercy',
+        badge: 'Extreme',
+        summary: 'Stacking penalties, ruthless action cards, and the 25-card Mercy Elimination rule!',
+        rules: [
+          'Draw penalties stack if you play an equal or higher Draw card.',
+          '7 swaps hands with another player; 0 passes all hands around the table.',
+          'Mercy Rule: If any player reaches 25 or more cards, they are eliminated!'
+        ]
+      },
+      dare: {
+        name: 'UNO Dare',
+        badge: 'Party',
+        summary: 'Play Dare cards to force opponents to draw 2 or complete a hilarious dare.',
+        rules: [
+          'When a Dare card is played, pick the category (Family, Show-Off, or Daredevil).',
+          'The target player must complete the dare or draw 2 cards as a penalty.'
+        ]
+      },
+      attack: {
+        name: 'UNO Attack',
+        badge: 'Electronic',
+        summary: 'Instead of drawing from a pile, press the launcher button—it might shoot 0 or 8 cards!',
+        rules: [
+          'Whenever you must draw, press the launcher button the required number of times.',
+          'Hit All cards force opponents to take turns pressing the launcher.'
+        ]
+      },
+      house: {
+        name: 'House Rules',
+        badge: 'Custom',
+        summary: 'Popular table-rule tweaks—agree before dealing!',
+        rules: [
+          'Stacking: +2 on +2 and +4 on +4 (decide if mixing is allowed).',
+          'Jump-In: Play an exact duplicate (same color & number) out of turn.',
+          'Draw-to-Match: Keep drawing until you pull a playable card.'
+        ]
+      }
+    };
+
+    const CALCULATOR_DEFS = {
+      uno: [
+        { label: '0–9 Card', value: 5, color: 'bg-sky-500' },
+        { label: 'Skip', value: 20, color: 'bg-rose-500' },
+        { label: 'Reverse', value: 20, color: 'bg-amber-500' },
+        { label: 'Draw Two', value: 20, color: 'bg-emerald-500' },
+        { label: 'Wild', value: 50, color: 'bg-slate-800' },
+        { label: 'Wild +4', value: 50, color: 'bg-violet-600' },
+        { label: 'Number 1', value: 1, color: 'bg-cyan-600' },
+        { label: 'Number 2', value: 2, color: 'bg-cyan-600' },
+        { label: 'Number 3', value: 3, color: 'bg-cyan-600' },
+        { label: 'Number 4', value: 4, color: 'bg-cyan-600' },
+        { label: 'Number 5', value: 5, color: 'bg-cyan-600' },
+        { label: 'Number 6', value: 6, color: 'bg-cyan-600' },
+        { label: 'Number 7', value: 7, color: 'bg-cyan-600' },
+        { label: 'Number 8', value: 8, color: 'bg-cyan-600' },
+        { label: 'Number 9', value: 9, color: 'bg-cyan-600' }
+      ],
+      phase10: [
+        { label: 'Cards 1–9', value: 5, color: 'bg-sky-500' },
+        { label: 'Cards 10–12', value: 10, color: 'bg-indigo-600' },
+        { label: 'Skip', value: 15, color: 'bg-rose-500' },
+        { label: 'Wild', value: 25, color: 'bg-violet-700' }
+      ],
+      pit: [
+        { label: 'Wheat', value: 100, color: 'bg-amber-500' },
+        { label: 'Barley', value: 85, color: 'bg-orange-500' },
+        { label: 'Corn', value: 75, color: 'bg-yellow-500' },
+        { label: 'Rye', value: 70, color: 'bg-lime-600' },
+        { label: 'Oats', value: 60, color: 'bg-emerald-600' },
+        { label: 'Flax', value: 50, color: 'bg-teal-600' },
+        { label: 'Hay', value: 40, color: 'bg-cyan-600' },
+        { label: 'Bull (Penalty)', value: -20, color: 'bg-rose-600' },
+        { label: 'Bear (Penalty)', value: -20, color: 'bg-slate-800' }
+      ],
+      classic: [
+        { label: 'Ace', value: 1, color: 'bg-rose-500' },
+        { label: '2–9 (avg)', value: 5, color: 'bg-sky-500' },
+        { label: '10', value: 10, color: 'bg-indigo-600' },
+        { label: 'Jack', value: 10, color: 'bg-violet-600' },
+        { label: 'Queen', value: 10, color: 'bg-purple-600' },
+        { label: 'King', value: 10, color: 'bg-slate-800' },
+        { label: 'Joker', value: 25, color: 'bg-amber-500' }
+      ]
+    };
+
+    const GAMES = [
+      {
+        id: 'phase10',
+        title: 'Phase 10',
+        emoji: '🎯',
+        color: 'from-violet-600 to-indigo-600',
+        minPlayers: 2,
+        maxPlayers: 6,
+        time: '45–90 min',
+        featured: true,
+        classic: false,
+        vibes: ['strategy', 'casual'],
+        shortDesc: 'Rummy-style race to complete all 10 numbered phases in order.',
+        setup: 'Deal 10 cards to each player. Place the remaining deck face down in the center and flip the top card to start the discard pile.',
+        howToPlay: [
+          'On your turn, draw 1 card from either the draw pile or discard pile.',
+          'Try to complete your current Phase (sets, runs, or colors) and lay it face up in front of you.',
+          'Once your Phase is laid down, you may "hit" on any player’s completed Phase.',
+          'End your turn by discarding 1 card. The round ends when someone plays out their last card.'
+        ],
+        scoring: 'Lowest score wins! Cards left in hand: 1–9 = 5 pts, 10–12 = 10 pts, Skip = 15 pts, Wild = 25 pts.'
+      },
+      {
+        id: 'uno',
+        title: 'UNO & Variations',
+        emoji: '🟥',
+        color: 'from-rose-500 to-orange-500',
+        minPlayers: 2,
+        maxPlayers: 10,
+        time: '15–30 min',
+        featured: true,
+        classic: false,
+        vibes: ['party', 'casual', 'fast'],
+        shortDesc: 'The iconic color-and-number shedding game with Classic, Flip, No Mercy & more.',
+        setup: 'Shuffle the deck and deal 7 cards to each player. Flip the top card of the draw pile to begin the discard pile.',
+        howToPlay: [
+          'Match the top discard card by color, number, or symbol—or play a Wild.',
+          'If you cannot play, draw 1 card. If it is playable, you may play it immediately.',
+          'When you have 1 card left, shout "UNO!" before the next player takes their turn.',
+          'First player to discard all cards wins the round.'
+        ],
+        scoring: 'Highest score wins (first to 500 pts): Number cards = face value, Skip/Reverse/Draw 2 = 20 pts, Wild/Wild Draw 4 = 50 pts.'
+      },
+      {
+        id: 'pit',
+        title: 'Pit',
+        emoji: '🔔',
+        color: 'from-amber-500 to-orange-600',
+        minPlayers: 3,
+        maxPlayers: 8,
+        time: '15–30 min',
+        featured: true,
+        classic: false,
+        vibes: ['party', 'fast'],
+        shortDesc: 'Loud, frantic trading game! Collect 9 matching commodities and yell "CORNER!"',
+        setup: 'Use one commodity suit of 9 cards per player. Shuffle and deal 9 cards to each player.',
+        howToPlay: [
+          'Everyone trades simultaneously—no turns!',
+          'Hold up 1 to 4 identical cards and shout the number ("Two! Two!") to swap with someone offering the same amount.',
+          'First player to collect all 9 cards of a single commodity slams the Digital "CORNER!" button!'
+        ],
+        scoring: 'First to 500 points wins. Commodity values range from 40 (Hay) to 100 (Wheat).'
+      },
+      {
+        id: 'skipbo',
+        title: 'Skip-Bo',
+        emoji: '🔢',
+        color: 'from-sky-500 to-blue-600',
+        minPlayers: 2,
+        maxPlayers: 6,
+        time: '20–45 min',
+        featured: true,
+        classic: false,
+        vibes: ['strategy', 'casual'],
+        shortDesc: 'Race to clear your personal Stock Pile by building center stacks 1 through 12.',
+        setup: 'Deal a Stock Pile of 30 cards per player (20 for 5+ players) with the top card face up. Deal 5 hand cards.',
+        howToPlay: [
+          'Draw up to 5 cards at the start of your turn.',
+          'Build up to 4 shared Building Piles in sequence from 1 to 12 (Skip-Bo cards are wild).',
+          'You may store cards in 4 personal Discard Piles. Ending your turn discards 1 card.'
+        ],
+        scoring: 'First player to empty their Stock Pile wins immediately!'
+      },
+      {
+        id: 'tcgcp',
+        title: 'Taco Cat Goat Cheese Pizza',
+        emoji: '🌮',
+        color: 'from-pink-500 to-rose-500',
+        minPlayers: 2,
+        maxPlayers: 8,
+        time: '10–15 min',
+        featured: true,
+        classic: false,
+        vibes: ['party', 'fast'],
+        shortDesc: 'High-speed slap game! Match the spoken word to the flipped card.',
+        setup: 'Deal the entire deck evenly face down to all players. Do not look at your cards.',
+        howToPlay: [
+          'Take turns flipping your top card into the center while saying in order: "Taco", "Cat", "Goat", "Cheese", "Pizza".',
+          'When the spoken word matches the card, everyone slaps the pile! Last person to slap takes the whole pile.',
+          'Watch out for special action cards: Gorilla, Groundhog, and Narwhal.'
+        ],
+        scoring: 'First player to get rid of all their cards and win a slap round wins!'
+      },
+      {
+        id: 'explodingkittens',
+        title: 'Exploding Kittens',
+        emoji: '💣',
+        color: 'from-red-600 to-amber-600',
+        minPlayers: 2,
+        maxPlayers: 5,
+        time: '15–20 min',
+        featured: true,
+        classic: false,
+        vibes: ['party', 'strategy', 'fast'],
+        shortDesc: 'Card-powered Russian Roulette—defuse the kittens or get eliminated!',
+        setup: 'Remove Exploding Kittens & Defuse cards. Deal 7 cards + 1 Defuse to each player. Shuffle in (players - 1) Exploding Kittens.',
+        howToPlay: [
+          'Play as many action cards as you like (Skip, Attack, Shuffle, See the Future, Nope).',
+          'End your turn by drawing the top card from the deck.',
+          'If you draw an Exploding Kitten and have no Defuse card, you explode and are out!'
+        ],
+        scoring: 'Last player alive wins the game.'
+      },
+      {
+        id: 'ginrummy',
+        title: 'Gin Rummy',
+        emoji: '♠️',
+        color: 'from-emerald-600 to-teal-600',
+        minPlayers: 2,
+        maxPlayers: 2,
+        time: '20–30 min',
+        featured: false,
+        classic: true,
+        vibes: ['strategy', 'casual'],
+        shortDesc: 'Classic two-player matching game of runs and sets with knocking.',
+        setup: 'Deal 10 cards each from a standard 52-card deck. Flip the top card to start the discard pile.',
+        howToPlay: [
+          'Draw 1 card from the stock or discard pile, then discard 1 card.',
+          'Form melds (sets of 3+ same rank or runs of 3+ same suit).',
+          'Knock when your unmatched "deadwood" totals 10 points or fewer.'
+        ],
+        scoring: 'First to 100 points wins. Face cards = 10 pts, Ace = 1 pt, others = face value.'
+      },
+      {
+        id: 'crazyeights',
+        title: 'Crazy Eights',
+        emoji: '8️⃣',
+        color: 'from-indigo-500 to-purple-600',
+        minPlayers: 2,
+        maxPlayers: 7,
+        time: '15–25 min',
+        featured: false,
+        classic: true,
+        vibes: ['casual', 'fast'],
+        shortDesc: 'The original shedding game where all 8s are wild!',
+        setup: 'Deal 5 cards to each player (7 for 2 players). Flip the top card to begin the discard pile.',
+        howToPlay: [
+          'Play a card matching the suit or rank of the top card.',
+          '8s are wild—play an 8 anytime and declare the new suit.',
+          'If you cannot play, draw from the deck until you can.'
+        ],
+        scoring: 'First to empty their hand wins the round and scores opponents’ remaining cards.'
+      },
+      {
+        id: 'poker',
+        title: 'Poker (Texas Hold’em)',
+        emoji: '♣️',
+        color: 'from-slate-800 to-emerald-800',
+        minPlayers: 2,
+        maxPlayers: 10,
+        time: '30–90 min',
+        featured: false,
+        classic: true,
+        vibes: ['strategy', 'party'],
+        shortDesc: 'The world’s most popular betting game—make the best 5-card hand from 7 cards.',
+        setup: 'Use a standard 52-card deck and poker chips. Deal 2 face-down "hole" cards to each player and post Small/Big Blinds.',
+        howToPlay: [
+          'Betting round 1 (Pre-Flop): Call, raise, or fold based on your 2 hole cards.',
+          'Deal 3 community cards (The Flop), then bet. Deal 1 more (The Turn), then bet. Deal the 5th (The River), then final bet.',
+          'Showdown: Remaining players make the strongest 5-card poker hand using any combination of their 2 hole cards and the 5 community cards.'
+        ],
+        scoring: 'Highest hand wins the pot. Hand ranking (low to high): High Card, Pair, Two Pair, Three of a Kind, Straight, Flush, Full House, Four of a Kind, Straight Flush, Royal Flush.'
+      },
+      {
+        id: 'solitaire',
+        title: 'Solitaire (Klondike)',
+        emoji: '🃏',
+        color: 'from-emerald-600 to-green-700',
+        minPlayers: 1,
+        maxPlayers: 1,
+        time: '5–15 min',
+        featured: false,
+        classic: true,
+        vibes: ['casual', 'strategy'],
+        shortDesc: 'Classic solo patience game! Build 4 foundation piles from Ace to King by suit.',
+        setup: 'Deal 7 tableau columns (1 card in the first, 2 in the second, up to 7 in the last) with only the top card face up. Place the rest in the draw pile.',
+        howToPlay: [
+          'Move face-up cards between tableau columns in descending order (King down to 2) alternating red and black colors.',
+          'Move Aces to the 4 empty foundation piles and build each suit up in order from Ace to King.',
+          'Only Kings (or stacks starting with a King) can move into an empty tableau column. Draw 1 or 3 cards from the stock when stuck.'
+        ],
+        scoring: 'You win when all 52 cards are stacked in the 4 foundation piles by suit from Ace to King.'
+      },
+      {
+        id: 'blackjack',
+        title: 'Blackjack (21)',
+        emoji: '🂡',
+        color: 'from-slate-900 to-rose-700',
+        minPlayers: 2,
+        maxPlayers: 7,
+        time: '10–30 min',
+        featured: false,
+        classic: true,
+        vibes: ['casual', 'fast', 'party'],
+        shortDesc: 'Beat the dealer by getting your hand total as close to 21 as possible without busting.',
+        setup: 'Designate one player as the Dealer. Deal 2 cards face up to each player, and 1 face up + 1 face down to the Dealer.',
+        howToPlay: [
+          'Players take turns choosing to "Hit" (take another card) or "Stand" (keep current total). Going over 21 is a "Bust" (instant loss).',
+          'After all players stand, the Dealer flips their hole card and must Hit until reaching 17 or higher.',
+          'Optional moves: Double Down (double bet, take 1 card) or Split (two matching cards into two hands).'
+        ],
+        scoring: 'Cards 2–10 = face value, J/Q/K = 10, Ace = 1 or 11. Beat the dealer’s total without exceeding 21. Natural Blackjack (Ace + 10) pays 3:2.'
+      },
+      {
+        id: 'hearts',
+        title: 'Hearts',
+        emoji: '♥️',
+        color: 'from-rose-600 to-pink-600',
+        minPlayers: 4,
+        maxPlayers: 4,
+        time: '30–45 min',
+        featured: false,
+        classic: true,
+        vibes: ['strategy', 'casual'],
+        shortDesc: 'Trick-avoidance classic! Dodge every Heart and especially the Queen of Spades.',
+        setup: 'Deal all 52 cards evenly (13 each) to 4 players. Before playing, pass 3 cards to another player (left, right, across, then hold).',
+        howToPlay: [
+          'The player with the 2 of Clubs leads the first trick. Follow the led suit if able; otherwise play any card.',
+          'Highest card of the led suit wins the trick and leads next. Hearts cannot be led until "broken" (played off-suit).',
+          'No points may be played on the very first trick if you can avoid it.'
+        ],
+        scoring: 'Lowest score wins! Each Heart = 1 pt, Queen of Spades = 13 pts. "Shoot the Moon" (take all 26 pts) to give 26 pts to every opponent instead. Game ends when someone hits 100 pts.'
+      },
+      {
+        id: 'spades',
+        title: 'Spades',
+        emoji: '♠️',
+        color: 'from-indigo-700 to-slate-900',
+        minPlayers: 4,
+        maxPlayers: 4,
+        time: '30–60 min',
+        featured: false,
+        classic: true,
+        vibes: ['strategy'],
+        shortDesc: 'Partnership trick-taking favorite where Spades are always trump and bidding is key.',
+        setup: '4 players in 2 teams sitting across from each other. Deal all 52 cards evenly (13 each).',
+        howToPlay: [
+          'Each player bids the number of tricks they expect to win (or "Nil" for 0). Team bids are combined.',
+          'Follow the led suit if possible; otherwise play any card. Spades are always trump and beat other suits.',
+          'Spades cannot be led until broken (unless you only have Spades).'
+        ],
+        scoring: 'First team to 500 pts wins. Make your bid: 10 pts per trick bid + 1 pt per overtrick ("bag"). Ten bags = -100 pts penalty. Successful Nil = +100 pts (failed = -100 pts).'
+      },
+      {
+        id: 'rummy',
+        title: 'Rummy (Classic)',
+        emoji: '♦️',
+        color: 'from-teal-600 to-emerald-700',
+        minPlayers: 2,
+        maxPlayers: 6,
+        time: '20–40 min',
+        featured: false,
+        classic: true,
+        vibes: ['casual', 'strategy'],
+        shortDesc: 'Easy-to-learn matching game—form sets and runs to empty your hand first.',
+        setup: 'Deal 10 cards each for 2 players, 7 cards for 3–4 players, or 6 cards for 5–6 players. Place the rest face down and flip 1 card to start the discard pile.',
+        howToPlay: [
+          'On your turn, draw 1 card from the stock or discard pile.',
+          'Lay down valid melds: Sets (3 or 4 cards of the same rank) or Runs (3+ consecutive cards of the same suit).',
+          'You may also "lay off" cards onto existing melds. End your turn by discarding 1 card.'
+        ],
+        scoring: 'First to empty their hand scores points from opponents’ remaining cards: Ace = 1 pt (or 15), 2–10 = face value, J/Q/K = 10 pts.'
+      },
+      {
+        id: 'euchre',
+        title: 'Euchre',
+        emoji: '👑',
+        color: 'from-amber-600 to-rose-600',
+        minPlayers: 4,
+        maxPlayers: 4,
+        time: '20–30 min',
+        featured: false,
+        classic: true,
+        vibes: ['strategy', 'fast'],
+        shortDesc: 'Fast Midwest classic played with a 24-card deck where Jacks jump to the top!',
+        setup: 'Use only 9, 10, J, Q, K, A of each suit (24 cards). 4 players in 2 teams. Deal 5 cards each, then flip the top card of the 4-card kitty.',
+        howToPlay: [
+          'Players vote to "order up" the flipped suit as trump (the dealer swaps it into their hand). If all pass, players may name any other suit as trump.',
+          'Top trump cards: Right Bower (Jack of trump suit) is highest, Left Bower (Jack of same color) is second highest, then A, K, Q, 10, 9.',
+          'Play 5 tricks following the led suit if able. A player with a strong hand can choose to "go alone" for bonus points.'
+        ],
+        scoring: 'First team to 10 points wins. Calling team takes 3–4 tricks = 1 pt; all 5 tricks (march) = 2 pts; going alone for 5 tricks = 4 pts. Defending team takes 3+ tricks (euchred) = 2 pts.'
+      }
+    ];
+
+    // =========================================================================
+    // AUDIO: WEB AUDIO API (TIMER CHIME) & WEB SPEECH API (PIT "CORNER!")
+    // =========================================================================
+    const CORNER_SOUND_KEY = 'cardnight_hq_corner_sound_v1';
+    let cornerMediaRecorder = null;
+    let cornerRecordedChunks = [];
+    let isRecordingCorner = false;
+
+    function getSavedCornerSound() {
+      try {
+        const raw = localStorage.getItem(CORNER_SOUND_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCornerSound(dataUrl, label) {
+      try {
+        localStorage.setItem(CORNER_SOUND_KEY, JSON.stringify({ dataUrl, label }));
+        updateCornerSoundStatus();
+        return true;
+      } catch (e) {
+        showToast('Clip too large to save on device. Try a shorter clip!', '⚠️');
+        return false;
+      }
+    }
+
+    function resetCornerSound() {
+      try {
+        localStorage.removeItem(CORNER_SOUND_KEY);
+      } catch (e) {}
+      updateCornerSoundStatus();
+      showToast('Reset to built-in "CORNER!" voice', '📣');
+    }
+
+    function updateCornerSoundStatus() {
+      const el = document.getElementById('cornerSoundStatus');
+      if (!el) return;
+      const saved = getSavedCornerSound();
+      if (saved && saved.dataUrl) {
+        el.textContent = `Current sound: ${saved.label || 'Custom clip'}`;
+      } else {
+        el.textContent = 'Current sound: Built-in "CORNER!" voice';
+      }
+    }
+
+    function handleCornerUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Please pick a sound clip under 2.5 MB', '⚠️');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        if (saveCornerSound(reader.result, file.name)) {
+          showToast(`Saved "${file.name}"!`, '🎵');
+        }
+      };
+      reader.onerror = function () {
+        showToast('Could not read audio file', '⚠️');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function toggleRecordCorner() {
+      const btn = document.getElementById('recordCornerBtn');
+      if (isRecordingCorner && cornerMediaRecorder) {
+        cornerMediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('Recording not supported in this browser', '⚠️');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        cornerRecordedChunks = [];
+        cornerMediaRecorder = new MediaRecorder(stream);
+
+        cornerMediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) cornerRecordedChunks.push(e.data);
+        };
+
+        cornerMediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          isRecordingCorner = false;
+          if (btn) {
+            btn.textContent = '🎙️ Record Voice';
+            btn.classList.remove('bg-rose-600', 'text-white', 'animate-pulse');
+            btn.classList.add('bg-white', 'text-amber-950');
+          }
+          const blob = new Blob(cornerRecordedChunks, { type: cornerMediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (saveCornerSound(reader.result, 'Recorded voice')) {
+              showToast('Voice saved! Tap CORNER! to test', '🎙️');
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        cornerMediaRecorder.start();
+        isRecordingCorner = true;
+        if (btn) {
+          btn.textContent = '⏹️ Stop Recording';
+          btn.classList.remove('bg-white', 'text-amber-950');
+          btn.classList.add('bg-rose-600', 'text-white', 'animate-pulse');
+        }
+        showToast('Recording... shout "CORNER!"', '🎙️');
+
+        // Auto-stop after 4 seconds to keep clip short & storable
+        setTimeout(() => {
+          if (isRecordingCorner && cornerMediaRecorder && cornerMediaRecorder.state === 'recording') {
+            cornerMediaRecorder.stop();
+          }
+        }, 4000);
+      } catch (err) {
+        showToast('Microphone permission denied', '⚠️');
+      }
+    }
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    // Speaks "CORNER!" in a loud, excited voice using the Web Speech API
+    function speakCorner() {
+      const saved = getSavedCornerSound();
+      if (saved && saved.dataUrl) {
+        const audio = new Audio(saved.dataUrl);
+        audio.volume = 1.0;
+        audio.play().catch(() => {
+          showToast('Could not play custom clip, using voice', '⚠️');
+          speakCornerDefault();
+        });
+        return;
+      }
+      speakCornerDefault();
+    }
+
+    function speakCornerDefault() {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        showToast('CORNER! (Voice not supported in this browser)', '📣');
+        return;
+      }
+
+      // Cancel any queued speech so rapid taps respond immediately
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance('CORNER!');
+      utterance.volume = 1.0; // Max loudness
+      utterance.rate = 1.15;  // Energetic pace
+      utterance.pitch = 1.35; // Excited higher pitch
+      utterance.lang = 'en-US';
+
+      // Pick an energetic English voice if available
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length > 0) {
+        const preferred = voices.find(v =>
+          /^en(-|_)(US|GB|AU)/i.test(v.lang) && /natural|samantha|google|aria|guy|zira|mark|ava/i.test(v.name)
+        ) || voices.find(v => /^en/i.test(v.lang));
+        if (preferred) utterance.voice = preferred;
+      }
+
+      // Trigger immediately on click/tap for iOS Safari, Android Chrome, and Windows Chrome
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function playTimerChime() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+        gain.gain.setValueAtTime(0.001, now + i * 0.14);
+        gain.gain.linearRampToValueAtTime(0.25, now + i * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.65);
+      });
+    }
+
+    // =========================================================================
+    // UI HELPERS: TOAST, ZOOM, TABS, MODALS
+    // =========================================================================
+    let toastTimeout;
+    function showToast(msg, icon = '✅') {
+      const t = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2400);
+    }
+
+    function setZoom(val) {
+      state.zoom = Math.max(85, Math.min(140, val));
+      document.documentElement.style.fontSize = (16 * (state.zoom / 100)) + 'px';
+      document.getElementById('zoomLabel').textContent = state.zoom + '%';
+      document.querySelectorAll('.zoom-preset').forEach(btn => {
+        const active = Number(btn.dataset.zoom) === state.zoom;
+        btn.classList.toggle('bg-violet-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-violet-600', active);
+      });
+      saveState();
+    }
+
+    function adjustZoom(delta) {
+      setZoom(state.zoom + delta);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      // Desktop nav styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabId;
+        btn.className = `nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 ${
+          active ? 'bg-violet-600 text-white shadow' : 'text-slate-600 hover:bg-white'
+        }`;
+      });
+
+      // Mobile nav styling
+      document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+        const active = btn.dataset.nav === tabId;
+        btn.className = `nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition ${
+          active ? 'bg-violet-100 text-violet-700' : 'text-slate-500'
+        }`;
+      });
+
+      if (tabId === 'calculators') updateCalcPlayerDropdown();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openInstallModal() {
+      document.getElementById('installModal').classList.remove('hidden');
+    }
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // TAB 1: GAMES LIBRARY & DETAIL MODAL
+    // =========================================================================
+    function setLibraryFilter(filter) {
+      state.libraryFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = `filter-chip shrink-0 px-4 py-2 rounded-xl text-sm font-bold transition ${
+          active ? 'bg-violet-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }`;
+      });
+      renderGamesLibrary();
+    }
+
+    function renderGamesLibrary() {
+      const q = (document.getElementById('gameSearch').value || '').toLowerCase().trim();
+      const grid = document.getElementById('gamesGrid');
+      const filtered = GAMES.filter(g => {
+        const matchesFilter =
+          state.libraryFilter === 'all' ||
+          (state.libraryFilter === 'featured' && g.featured) ||
+          (state.libraryFilter === 'classic' && g.classic) ||
+          g.vibes.includes(state.libraryFilter);
+        const matchesQuery = !q || g.title.toLowerCase().includes(q) || g.shortDesc.toLowerCase().includes(q);
+        return matchesFilter && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-500 font-bold border border-slate-200">No games matched "${q}". Try another search!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(g => `
+        <button onclick="openGameDetail('${g.id}')" class="btn-tactile text-left bg-white rounded-3xl p-4 shadow-md hover:shadow-xl border border-slate-200/80 flex flex-col gap-3 transition group">
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${g.color} flex items-center justify-center text-2xl shadow-md">${g.emoji}</div>
+            <div class="flex flex-wrap justify-end gap-1">
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">👥 ${g.minPlayers}${g.minPlayers === g.maxPlayers ? '' : '–' + g.maxPlayers}</span>
+              <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[11px] font-bold">⏱️ ${g.time}</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-900 group-hover:text-violet-700 transition">${g.title}</h3>
+            <p class="text-slate-600 text-sm line-clamp-2 mt-0.5">${g.shortDesc}</p>
+          </div>
+          <div class="mt-auto pt-2 flex items-center justify-between text-xs font-bold text-violet-600">
+            <div class="flex gap-1">
+              ${g.vibes.slice(0,2).map(v => `<span class="capitalize px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">${v}</span>`).join('')}
+            </div>
+            <span>Rules →</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openGameDetail(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+
+      document.getElementById('gameDetailHeader').className = `p-5 sm:p-6 text-white flex items-start justify-between gap-4 bg-gradient-to-r ${g.color}`;
+      document.getElementById('detailEmoji').textContent = g.emoji;
+      document.getElementById('detailTitle').textContent = g.title;
+      document.getElementById('detailMeta').textContent = `👥 ${g.minPlayers}${g.minPlayers === g.maxPlayers ? '' : '–' + g.maxPlayers} Players  •  ⏱️ ${g.time}`;
+
+      let extraHtml = '';
+
+      // SPECIAL SECTION: PHASE 10
+      if (g.id === 'phase10') {
+        extraHtml = `
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-3">
+            <h4 class="font-display font-bold text-lg text-amber-950">📖 Key Definitions (SET, RUN & COLOR)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+              <div class="bg-white rounded-xl p-3 border border-amber-200">
+                <p class="font-extrabold text-violet-700">SET</p>
+                <p class="text-slate-700">2 or more cards with the <strong>same number</strong> (any colors).</p>
+                <div class="flex gap-1 mt-2">
+                  <span class="px-2 py-1 rounded bg-rose-500 text-white font-bold text-xs">7</span>
+                  <span class="px-2 py-1 rounded bg-sky-500 text-white font-bold text-xs">7</span>
+                  <span class="px-2 py-1 rounded bg-emerald-500 text-white font-bold text-xs">7</span>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-amber-200">
+                <p class="font-extrabold text-emerald-700">RUN</p>
+                <p class="text-slate-700">4 or more cards in <strong>numerical order</strong> (any colors).</p>
+                <div class="flex gap-1 mt-2">
+                  <span class="px-2 py-1 rounded bg-amber-500 text-white font-bold text-xs">3</span>
+                  <span class="px-2 py-1 rounded bg-rose-500 text-white font-bold text-xs">4</span>
+                  <span class="px-2 py-1 rounded bg-sky-500 text-white font-bold text-xs">5</span>
+                  <span class="px-2 py-1 rounded bg-emerald-500 text-white font-bold text-xs">6</span>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-amber-200">
+                <p class="font-extrabold text-sky-700">COLOR</p>
+                <p class="text-slate-700">All cards of the <strong>same color</strong> (any numbers).</p>
+                <div class="flex gap-1 mt-2">
+                  <span class="px-2 py-1 rounded bg-sky-500 text-white font-bold text-xs">2</span>
+                  <span class="px-2 py-1 rounded bg-sky-500 text-white font-bold text-xs">9</span>
+                  <span class="px-2 py-1 rounded bg-sky-500 text-white font-bold text-xs">12</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="font-display font-bold text-lg text-slate-900">🎯 All 10 Phases Quick List</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${PHASE_10_LIST.map(p => `
+                <div class="flex items-center gap-3 bg-slate-50 rounded-xl p-3 border border-slate-200">
+                  <span class="w-8 h-8 rounded-lg bg-violet-600 text-white font-extrabold flex items-center justify-center shrink-0">${p.num}</span>
+                  <div>
+                    <p class="font-bold text-slate-900 text-sm">${p.req}</p>
+                    <p class="text-xs text-slate-500">${p.hint}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-bold text-lg text-violet-950">✅ Interactive Phase Tracker</h4>
+              <button onclick="addPhaseTrackerPlayer()" class="btn-tactile px-3 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold">+ Player</button>
+            </div>
+            <div id="phaseTrackerContainer" class="space-y-2.5"></div>
+          </div>
+        `;
+      }
+
+      // SPECIAL SECTION: UNO VARIATIONS
+      if (g.id === 'uno') {
+        extraHtml = `
+          <div class="space-y-3">
+            <h4 class="font-display font-bold text-lg text-slate-900">🌈 UNO Variations</h4>
+            <div class="flex flex-wrap gap-1.5" id="unoVarTabs">
+              ${Object.entries(UNO_VARIATIONS).map(([k, v]) => `
+                <button onclick="selectUnoVariation('${k}')" data-unovar="${k}" class="uno-var-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  state.unoVariation === k ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-100 text-slate-700 border-slate-200'
+                }">${v.name}</button>
+              `).join('')}
+            </div>
+            <div id="unoVarBox" class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `;
+      }
+
+      // SPECIAL SECTION: PIT DIGITAL BELL
+      if (g.id === 'pit') {
+        extraHtml = `
+          <div class="bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-400 rounded-3xl p-6 text-center space-y-4">
+            <div>
+              <h4 class="font-display font-bold text-xl text-amber-950">📣 Digital "CORNER!" Button</h4>
+              <p class="text-sm text-amber-800">Lost the physical bell? Slam this button to shout "CORNER!" loud and claim your win!</p>
+            </div>
+            <div class="relative inline-flex items-center justify-center py-4">
+              <div id="bellRipple" class="absolute w-36 h-36 rounded-full bg-amber-400/60 pointer-events-none hidden"></div>
+              <button onclick="ringCornerBell()" id="cornerBellBtn" class="btn-tactile relative z-10 w-40 h-40 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 border-8 border-white shadow-2xl flex flex-col items-center justify-center text-slate-900 hover:brightness-105">
+                <span class="text-5xl" id="bellIcon">📣</span>
+                <span class="font-display font-extrabold text-xl tracking-wide mt-1">CORNER!</span>
+              </button>
+            </div>
+            <p class="text-xs font-bold text-amber-900/80">Tap to shout "CORNER!" out loud (make sure your volume is up).</p>
+
+            <!-- Custom Sound Upload & Voice Recorder -->
+            <div class="bg-white/70 border border-amber-300 rounded-2xl p-3.5 space-y-2.5 text-center">
+              <p id="cornerSoundStatus" class="text-xs font-extrabold text-amber-950">Current sound: Built-in "CORNER!" voice</p>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <label class="btn-tactile cursor-pointer px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-amber-950 font-bold text-xs shadow-sm">
+                  📁 Upload Sound
+                  <input type="file" accept="audio/*" onchange="handleCornerUpload(event)" class="hidden" />
+                </label>
+                <button type="button" id="recordCornerBtn" onclick="toggleRecordCorner()" class="btn-tactile px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-amber-950 font-bold text-xs shadow-sm">
+                  🎙️ Record Voice
+                </button>
+                <button type="button" onclick="resetCornerSound()" class="btn-tactile px-3.5 py-2 rounded-xl bg-amber-200/70 hover:bg-amber-200 text-amber-950 font-bold text-xs">
+                  🔄 Reset Default
+                </button>
+              </div>
+              <p class="text-[11px] text-amber-900/70">Saved locally on this device (max 2.5 MB / 4s recording).</p>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('gameDetailBody').innerHTML = `
+        ${extraHtml}
+        <div class="space-y-2">
+          <h4 class="font-display font-bold text-lg text-slate-900">🃏 Setup</h4>
+          <p class="text-slate-700 text-sm sm:text-base bg-slate-50 p-3.5 rounded-2xl border border-slate-200">${g.setup}</p>
+        </div>
+        <div class="space-y-2">
+          <h4 class="font-display font-bold text-lg text-slate-900">🎮 How to Play</h4>
+          <ul class="space-y-2 text-sm sm:text-base text-slate-700 list-disc list-inside bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            ${g.howToPlay.map(line => `<li>${line}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <h4 class="font-display font-bold text-lg text-slate-900">💯 Scoring</h4>
+          <p class="text-slate-800 font-medium text-sm sm:text-base bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">${g.scoring}</p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2">
+          ${['uno','phase10','pit','ginrummy'].includes(g.id) ? `
+            <button onclick="closeGameDetail(); setCalcGame('${g.id === 'ginrummy' ? 'classic' : g.id}'); switchTab('calculators');" class="btn-tactile px-4 py-2.5 rounded-xl bg-violet-600 text-white font-bold text-sm">
+              🧮 Open ${g.title.split(' ')[0]} Calculator
+            </button>
+          ` : ''}
+          <button onclick="closeGameDetail(); switchTab('scorekeeper');" class="btn-tactile px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">
+            🏆 Open Scorekeeper
+          </button>
+          <button onclick="closeGameDetail()" class="btn-tactile ml-auto px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Close</button>
+        </div>
+      `;
+
+      document.getElementById('gameDetailModal').classList.remove('hidden');
+
+      if (g.id === 'phase10') renderPhaseTracker();
+      if (g.id === 'uno') selectUnoVariation(state.unoVariation);
+      if (g.id === 'pit') updateCornerSoundStatus();
+    }
+
+    function closeGameDetail() {
+      document.getElementById('gameDetailModal').classList.add('hidden');
+    }
+
+    function selectUnoVariation(key) {
+      state.unoVariation = key;
+      const v = UNO_VARIATIONS[key];
+      document.querySelectorAll('.uno-var-btn').forEach(btn => {
+        const active = btn.dataset.unovar === key;
+        btn.className = `uno-var-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          active ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-100 text-slate-700 border-slate-200'
+        }`;
+      });
+      const box = document.getElementById('unoVarBox');
+      if (box && v) {
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h5 class="font-bold text-rose-950 text-base">${v.name}</h5>
+            <span class="px-2 py-0.5 rounded-full bg-rose-200 text-rose-900 text-[11px] font-bold">${v.badge}</span>
+          </div>
+          <p class="text-sm text-rose-900 font-medium">${v.summary}</p>
+          <ul class="list-disc list-inside text-sm text-slate-800 space-y-1">
+            ${v.rules.map(r => `<li>${r}</li>`).join('')}
+          </ul>
+        `;
+      }
+    }
+
+    function ringCornerBell() {
+      speakCorner();
+      const ripple = document.getElementById('bellRipple');
+      const icon = document.getElementById('bellIcon');
+      if (ripple) {
+        ripple.classList.remove('hidden', 'animate-ripple');
+        void ripple.offsetWidth;
+        ripple.classList.add('animate-ripple');
+      }
+      if (icon) {
+        icon.classList.remove('animate-bell-shake');
+        void icon.offsetWidth;
+        icon.classList.add('animate-bell-shake');
+      }
+      showToast('CORNER!', '📣');
+    }
+
+    // Phase 10 Interactive Tracker
+    function renderPhaseTracker() {
+      const container = document.getElementById('phaseTrackerContainer');
+      if (!container) return;
+      container.innerHTML = state.phaseTracker.map((p, idx) => `
+        <div class="bg-white rounded-xl p-3 border border-violet-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${p.name}" onchange="renamePhasePlayer(${idx}, this.value)" class="font-bold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-violet-400 outline-none" />
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-violet-700">${p.completed.length}/10 done</span>
+              ${state.phaseTracker.length > 1 ? `<button onclick="removePhasePlayer(${idx})" class="text-rose-500 text-xs font-bold">✕</button>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+            ${[1,2,3,4,5,6,7,8,9,10].map(num => {
+              const done = p.completed.includes(num);
+              return `<button onclick="togglePhaseCheck(${idx}, ${num})" class="btn-tactile py-1.5 rounded-lg text-xs font-extrabold border transition ${
+                done ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-violet-100'
+              }">${done ? '✓' : num}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+    function togglePhaseCheck(pIdx, num) {
+      const arr = state.phaseTracker[pIdx].completed;
+      const i = arr.indexOf(num);
+      if (i > -1) arr.splice(i, 1); else arr.push(num);
+      saveState();
+      renderPhaseTracker();
+    }
+    function addPhaseTrackerPlayer() {
+      state.phaseTracker.push({ name: `Player ${state.phaseTracker.length + 1}`, completed: [] });
+      saveState();
+      renderPhaseTracker();
+    }
+    function removePhasePlayer(idx) {
+      state.phaseTracker.splice(idx, 1);
+      saveState();
+      renderPhaseTracker();
+    }
+    function renamePhasePlayer(idx, val) {
+      state.phaseTracker[idx].name = val.trim() || `Player ${idx + 1}`;
+      saveState();
+    }
+
+    // =========================================================================
+    // TAB 2: GAME SUGGESTER
+    // =========================================================================
+    function changeSuggesterPlayers(delta) {
+      const slider = document.getElementById('playerCountSlider');
+      slider.value = Math.max(2, Math.min(12, Number(slider.value) + delta));
+      updateSuggester();
+    }
+
+    function setSuggesterVibe(vibe) {
+      state.suggesterVibe = vibe;
+      updateSuggester();
+    }
+
+    function getSuggestedGames() {
+      const count = Number(document.getElementById('playerCountSlider').value);
+      return GAMES.filter(g => {
+        const fitsPlayers = count >= g.minPlayers && count <= g.maxPlayers;
+        const fitsVibe = state.suggesterVibe === 'all' || g.vibes.includes(state.suggesterVibe);
+        return fitsPlayers && fitsVibe;
+      });
+    }
+
+    function updateSuggester() {
+      const count = Number(document.getElementById('playerCountSlider').value);
+      state.suggesterPlayers = count;
+      document.getElementById('playerCountBadge').textContent = `${count} Player${count === 1 ? '' : 's'}`;
+
+      document.querySelectorAll('.vibe-btn').forEach(btn => {
+        const active = btn.dataset.vibe === state.suggesterVibe;
+        btn.className = `vibe-btn btn-tactile py-3 px-3 rounded-2xl font-bold text-sm border transition ${
+          active ? 'bg-violet-600 text-white border-violet-600 shadow' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-violet-50'
+        }`;
+      });
+
+      const matches = getSuggestedGames();
+      document.getElementById('suggesterCount').textContent = `${matches.length} Matching Game${matches.length === 1 ? '' : 's'}`;
+      const res = document.getElementById('suggesterResults');
+
+      if (matches.length === 0) {
+        res.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-600 font-semibold">No exact match for ${count} players & "${state.suggesterVibe}". Try "All Vibes" or adjust player count!</div>`;
+        return;
+      }
+
+      res.innerHTML = matches.map(g => `
+        <button onclick="openGameDetail('${g.id}')" class="btn-tactile text-left bg-white rounded-3xl p-4 shadow-md border border-slate-200 flex items-center gap-3.5 hover:border-violet-400">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${g.color} flex items-center justify-center text-2xl shrink-0">${g.emoji}</div>
+          <div class="min-w-0 flex-1">
+            <h4 class="font-display font-bold text-base text-slate-900 truncate">${g.title}</h4>
+            <p class="text-xs text-slate-500 font-semibold">👥 ${g.minPlayers}–${g.maxPlayers} • ⏱️ ${g.time}</p>
+          </div>
+          <span class="text-violet-600 font-bold text-sm">→</span>
+        </button>
+      `).join('');
+    }
+
+    function surpriseMe() {
+      const matches = getSuggestedGames();
+      const pool = matches.length ? matches : GAMES;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('surpriseEmoji').textContent = pick.emoji;
+      document.getElementById('surpriseTitle').textContent = pick.title;
+      document.getElementById('surpriseBtn').onclick = () => openGameDetail(pick.id);
+      document.getElementById('surpriseBanner').classList.remove('hidden');
+      showToast(`How about ${pick.title}?`, pick.emoji);
+    }
+
+    // =========================================================================
+    // TAB 3: SCOREKEEPER
+    // =========================================================================
+    function setScoreMode(mode) {
+      state.scoreMode = mode;
+      saveState();
+      renderScorekeeper();
+    }
+
+    function addPlayer(e) {
+      e.preventDefault();
+      const input = document.getElementById('newPlayerName');
+      const name = input.value.trim();
+      if (!name) return;
+      state.players.push({ id: Date.now(), name, score: 0 });
+      input.value = '';
+      saveState();
+      renderScorekeeper();
+      showToast(`Added ${name}`, '👤');
+    }
+
+    function removePlayer(id) {
+      state.players = state.players.filter(p => p.id !== id);
+      saveState();
+      renderScorekeeper();
+    }
+
+    function addPoints(id, delta, label = '') {
+      const p = state.players.find(x => x.id === id);
+      if (!p || isNaN(delta) || delta === 0) return;
+      p.score += delta;
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.history.unshift({ text: `${p.name} ${delta > 0 ? '+' : ''}${delta}${label ? ' (' + label + ')' : ''} → ${p.score}`, time });
+      if (state.history.length > 40) state.history.pop();
+      saveState();
+      renderScorekeeper();
+    }
+
+    function handleCustomScore(id) {
+      const inp = document.getElementById('customScore-' + id);
+      if (!inp) return;
+      const val = parseInt(inp.value, 10);
+      if (isNaN(val)) return;
+      addPoints(id, val);
+      inp.value = '';
+    }
+
+    function showResetConfirm() {
+      document.getElementById('resetConfirmBox').classList.remove('hidden');
+    }
+    function hideResetConfirm() {
+      document.getElementById('resetConfirmBox').classList.add('hidden');
+    }
+    function confirmResetScores() {
+      state.players.forEach(p => p.score = 0);
+      state.history = [];
+      hideResetConfirm();
+      saveState();
+      renderScorekeeper();
+      showToast('All scores reset!', '🔄');
+    }
+    function clearHistory() {
+      state.history = [];
+      saveState();
+      renderScorekeeper();
+    }
+
+    function renderScorekeeper() {
+      const highBtn = document.getElementById('modeHighBtn');
+      const lowBtn = document.getElementById('modeLowBtn');
+      highBtn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${state.scoreMode === 'highest' ? 'bg-violet-600 text-white shadow' : 'text-slate-600'}`;
+      lowBtn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${state.scoreMode === 'lowest' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600'}`;
+
+      // Leader logic
+      let leaderScore = null;
+      if (state.players.length > 0) {
+        const scores = state.players.map(p => p.score);
+        leaderScore = state.scoreMode === 'highest' ? Math.max(...scores) : Math.min(...scores);
+        const leaders = state.players.filter(p => p.score === leaderScore).map(p => p.name);
+        document.getElementById('leaderBanner').textContent = `👑 Leader: ${leaders.join(', ')} (${leaderScore} pts)`;
+      } else {
+        document.getElementById('leaderBanner').textContent = '👑 Add players to start tracking!';
+      }
+
+      document.getElementById('playersList').innerHTML = state.players.map(p => {
+        const isLeader = state.players.length > 0 && p.score === leaderScore;
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-md border-2 ${isLeader ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200'} space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                ${isLeader ? '<span class="text-xl">👑</span>' : ''}
+                <h4 class="font-display font-bold text-xl text-slate-900">${p.name}</h4>
+              </div>
+              <button onclick="removePlayer(${p.id})" class="text-slate-400 hover:text-rose-600 font-bold text-sm px-2 py-1" title="Remove player">✕</button>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display text-5xl font-bold text-violet-700">${p.score}</span>
+              <span class="text-sm font-bold text-slate-500">points</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="addPoints(${p.id}, 5)" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs">+5</button>
+              <button onclick="addPoints(${p.id}, 10)" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs">+10</button>
+              <button onclick="addPoints(${p.id}, 20)" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs">+20</button>
+              <button onclick="addPoints(${p.id}, 50)" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs">+50</button>
+              <button onclick="addPoints(${p.id}, -5)" class="btn-tactile px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 font-bold text-xs">-5</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="customScore-${p.id}" type="number" placeholder="Custom +/-" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-bold text-sm outline-none focus:border-violet-500" />
+              <button onclick="handleCustomScore(${p.id})" class="btn-tactile px-4 py-2 rounded-xl bg-violet-600 text-white font-bold text-sm">Add</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const histEl = document.getElementById('scoreHistory');
+      if (state.history.length === 0) {
+        histEl.innerHTML = `<p class="text-slate-400 font-medium">No round scores logged yet.</p>`;
+      } else {
+        histEl.innerHTML = state.history.map(h => `
+          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+            <span class="font-semibold text-slate-800">${h.text}</span>
+            <span class="text-xs text-slate-400 font-bold">${h.time}</span>
+          </div>
+        `).join('');
+      }
+      updateCalcPlayerDropdown();
+    }
+
+    // =========================================================================
+    // TAB 4: CARD-VALUE CALCULATORS
+    // =========================================================================
+    function setCalcGame(game) {
+      state.calcGame = game;
+      state.calcItems = [];
+      renderCalculator();
+    }
+
+    function addCalcCard(label, value) {
+      state.calcItems.push({ label, value });
+      renderCalculator();
+    }
+
+    function calcUndo() {
+      state.calcItems.pop();
+      renderCalculator();
+    }
+
+    function calcClear() {
+      state.calcItems = [];
+      renderCalculator();
+    }
+
+    function getCalcTotal() {
+      return state.calcItems.reduce((sum, item) => sum + item.value, 0);
+    }
+
+    function copyCalcTotal() {
+      const total = String(getCalcTotal());
+      const ta = document.createElement('textarea');
+      ta.value = total;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${total} pts!`, '📋');
+      } catch (e) {
+        showToast(`Total is ${total} pts`, '🧮');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function updateCalcPlayerDropdown() {
+      const sel = document.getElementById('calcPlayerSelect');
+      if (!sel) return;
+      if (state.players.length === 0) {
+        sel.innerHTML = `<option value="">Add players first</option>`;
+        return;
+      }
+      sel.innerHTML = state.players.map(p => `<option value="${p.id}">${p.name} (${p.score})</option>`).join('');
+    }
+
+    function sendCalcToScorekeeper() {
+      const total = getCalcTotal();
+      if (total === 0) {
+        showToast('Tap some cards first!', '⚠️');
+        return;
+      }
+      const sel = document.getElementById('calcPlayerSelect');
+      const pid = Number(sel.value);
+      if (!pid) {
+        showToast('Add a player in Scorekeeper first!', '⚠️');
+        return;
+      }
+      addPoints(pid, total, state.calcGame.toUpperCase() + ' Calc');
+      showToast(`Sent +${total} pts to Scorekeeper!`, '🏆');
+      calcClear();
+    }
+
+    function renderCalculator() {
+      document.querySelectorAll('.calc-tab-btn').forEach(btn => {
+        const active = btn.dataset.calc === state.calcGame;
+        btn.className = `calc-tab-btn shrink-0 px-4 py-2.5 rounded-2xl font-bold text-sm transition ${
+          active ? 'bg-violet-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }`;
+      });
+
+      document.getElementById('calcTotal').textContent = getCalcTotal();
+      document.getElementById('calcCount').textContent = state.calcItems.length;
+
+      const chips = document.getElementById('calcHistoryChips');
+      if (state.calcItems.length === 0) {
+        chips.innerHTML = `<span class="text-xs text-slate-400 font-medium">Tap card buttons below to add them up...</span>`;
+      } else {
+        chips.innerHTML = state.calcItems.map(item => `
+          <span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-900 font-bold text-xs">${item.label} (+${item.value})</span>
+        `).join('');
+      }
+
+      const defs = CALCULATOR_DEFS[state.calcGame] || [];
+      document.getElementById('calcButtonsGrid').innerHTML = defs.map(d => `
+        <button onclick="addCalcCard('${d.label}', ${d.value})" class="btn-tactile ${d.color} text-white rounded-2xl p-3.5 shadow-md flex flex-col items-center justify-center gap-0.5 hover:brightness-110">
+          <span class="font-display font-bold text-lg">${d.label}</span>
+          <span class="text-xs font-semibold opacity-90">+${d.value} pts</span>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // TAB 5: GAME TIMER
+    // =========================================================================
+    let timerTotalSec = 15 * 60;
+    let timerRemainSec = 15 * 60;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const m = Math.floor(timerRemainSec / 60);
+      const s = timerRemainSec % 60;
+      document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      const pct = timerTotalSec > 0 ? (timerRemainSec / timerTotalSec) * 100 : 0;
+      document.getElementById('timerProgressBar').style.width = `${pct}%`;
+    }
+
+    function toggleTimer() {
+      getAudioCtx();
+      const btn = document.getElementById('timerStartBtn');
+      const status = document.getElementById('timerStatus');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶️ Resume';
+        btn.className = 'btn-tactile px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg shadow-lg min-w-[160px]';
+        status.textContent = 'Paused';
+      } else {
+        if (timerRemainSec <= 0) timerRemainSec = timerTotalSec;
+        btn.textContent = '⏸️ Pause';
+        btn.className = 'btn-tactile px-8 py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold text-lg shadow-lg min-w-[160px]';
+        status.textContent = 'Running...';
+        timerInterval = setInterval(() => {
+          timerRemainSec--;
+          updateTimerUI();
+          if (timerRemainSec <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRemainSec = 0;
+            updateTimerUI();
+            btn.textContent = '▶️ Start';
+            btn.className = 'btn-tactile px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg shadow-lg min-w-[160px]';
+            status.textContent = "TIME'S UP!";
+            playTimerChime();
+            showToast("Time's up! End the round.", '⏰');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRemainSec = timerTotalSec;
+      updateTimerUI();
+      const btn = document.getElementById('timerStartBtn');
+      btn.textContent = '▶️ Start';
+      btn.className = 'btn-tactile px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg shadow-lg min-w-[160px]';
+      document.getElementById('timerStatus').textContent = 'Ready';
+    }
+
+    function setTimerPreset(mins) {
+      timerTotalSec = mins * 60;
+      resetTimer();
+      showToast(`Timer set to ${mins} min`, '⏱️');
+    }
+
+    function setCustomTimer(e) {
+      e.preventDefault();
+      const m = Math.max(0, parseInt(document.getElementById('customMinutes').value || '0', 10));
+      const s = Math.max(0, Math.min(59, parseInt(document.getElementById('customSeconds').value || '0', 10)));
+      const total = m * 60 + s;
+      if (total <= 0) {
+        showToast('Enter at least 1 second', '⚠️');
+        return;
+      }
+      timerTotalSec = total;
+      resetTimer();
+      showToast(`Timer set to ${m}m ${s}s`, '⏱️');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      setZoom(state.zoom);
+      setLibraryFilter('all');
+      updateSuggester();
+      renderScorekeeper();
+      renderCalculator();
+      updateTimerUI();
+      switchTab('library');
+    });
+  </script>
+</body>
+</html>
